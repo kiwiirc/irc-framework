@@ -50,6 +50,18 @@ describe('src/messagetags.js', function() {
         it('should return an empty string', function() {
             assert.equal(MessageTags.encode({}), '');
         });
+
+        // https://github.com/kiwiirc/irc-framework/issues/418
+        it('should not add an equals sign to tags that had no value (round trip)', function() {
+            const raw = 'inspircd.org/service;bot';
+            assert.equal(MessageTags.encode(MessageTags.decode(raw)), raw);
+        });
+
+        it('should not add an equals sign to tags that had no value (to1459)', function() {
+            const parse = require('../src/irclineparser');
+            const line = '@inspircd.org/service;bot :Services MODE #test +v TestUser';
+            assert.equal(parse(line).to1459(), line);
+        });
     });
 
     describe('parsing', function() {
