@@ -59,11 +59,16 @@ function encode(tags, separator = ';') {
     const parts = Object.keys(tags).map(key => {
         const val = tags[key];
 
-        if (typeof val === 'boolean') {
+        // Tags with no value are represented as booleans or empty strings (decode()
+        // yields '' for both `foo` and `foo=`). The spec says empty and missing are
+        // equivalent and that missing MUST NOT be turned into empty, so always send
+        // these without an equals sign.
+        if (typeof val === 'boolean' || val === null || val === undefined) {
             return key;
         }
 
-        return key + '=' + encodeValue(val.toString());
+        const encoded = encodeValue(val.toString());
+        return encoded ? key + '=' + encoded : key;
     });
 
     return parts.join(separator);
