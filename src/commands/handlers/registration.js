@@ -235,6 +235,17 @@ const handlers = {
                     handler.connection.write('CAP END');
                     handler.network.cap.negotiating = false;
                 }
+            } else if (
+                capabilities.includes('sasl') &&
+                (saslAuth || handler.connection.options.sasl_mechanism === 'EXTERNAL')
+            ) {
+                const mechanism = (handler.connection.options.sasl_mechanism || 'PLAIN').toUpperCase();
+                const offered = (handler.network.cap.available.get('sasl') || '').toUpperCase();
+                if (!offered || offered.split(',').includes(mechanism)) {
+                    handler.connection.write('AUTHENTICATE ' + mechanism);
+                } else {
+                    handleSaslFail(handler, 'unsupported_mechanism');
+                }
             }
             break;
         case 'NAK':
